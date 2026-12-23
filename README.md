@@ -159,8 +159,8 @@ To set up the mirror, see
 
 When the pipeline for `main` is green
 [on GitLab](https://gitlab.com/glance-labs/glance-scanner-component/-/pipelines), publish a
-GitHub release. The tag is a semantic version with no `v`, as the catalog
-requires:
+GitHub release. The tag is a semantic version with no `v`, as most of the
+catalog does. Users then write full and partial versions the same way:
 
 ```bash
 gh release create <version> --target main --generate-notes
