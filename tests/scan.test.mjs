@@ -32,11 +32,11 @@ function project(t, fixture) {
   return dir;
 }
 
-async function run(t, cwd, inputs, path = process.env.PATH) {
+async function run(t, cwd, inputs, env = {}) {
   const { job } = render(inputs);
   const child = spawn('sh', ['-e', '-c', job.script.join('\n')], {
     cwd,
-    env: { PATH: path, HOME: project(t), ...job.variables },
+    env: { PATH: process.env.PATH, HOME: project(t), ...job.variables, ...env },
   });
   let log = '';
   child.stdout.on('data', (chunk) => (log += chunk));
@@ -87,7 +87,7 @@ chmod +x "$3/node_modules/.bin/glance-scanner"
 `,
     );
     chmodSync(join(bin, 'npm'), 0o755);
-    const { code, log } = await run(t, project(t), { 'import-findings': true }, `${bin}:${process.env.PATH}`);
+    const { code, log } = await run(t, project(t), { 'import-findings': true }, { PATH: `${bin}:${process.env.PATH}` });
     assert.equal(code, 2, log);
   });
 
@@ -126,6 +126,15 @@ chmod +x "$3/node_modules/.bin/glance-scanner"
     writeFileSync(join(dir, 'package.json'), '{"dependencies":{"glance-scanner":"file:./planted"}}');
     const { code, log } = await run(t, dir);
     assert.equal(code, 0, log);
+  });
+
+  test('an npm cache inside the project is not used', async (t) => {
+    const dir = project(t, 'clean');
+    const cache = join(dir, '.npm');
+    const { code, log } = await run(t, dir, {}, { npm_config_cache: cache });
+    assert.equal(code, 0, log);
+    assert.equal(existsSync(cache), false);
+    assert.equal(render().job.inherit.variables, false);
   });
 
   // Deleting it and scanning on would hide what it holds, or what links to it.

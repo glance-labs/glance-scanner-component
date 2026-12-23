@@ -32,6 +32,8 @@ is a push mirror that publishes to the CI/CD Catalog: never commit there.
   Kubernetes executor.
 - Use only job keywords in the component. A global keyword such as `default:`
   or `stages:` would change the user's other jobs.
+- Read nothing from the scanned tree except through the scanner, and change nothing
+  in it before the scan. Either can let a tree hide a finding.
 - Add no `rules:` to the component's job. Without them it runs in whichever
   pipelines the user's other jobs do.
 - Don't validate scanner flags in the script: the scanner rejects a bad one with

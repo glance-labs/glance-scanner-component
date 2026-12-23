@@ -45,14 +45,16 @@ spec:
   extends: .glance-scanner-import-$[[ inputs.import-findings ]]
   stage: $[[ inputs.stage ]]
   image: node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
-  # Leaves out the pipeline's default before_script, cache and services, which
-  # could run the scanned project's code in this job or break it.
+  # Leaves out the pipeline's default before_script, cache and services, and its
+  # global variables. They could run the scanned project's code in this job, as an
+  # npm cache or config inside the project would, or break it.
   inherit:
     default: [interruptible, retry, tags]
+    variables: false
   # Start at once, and never scan artifacts that earlier jobs built.
   needs: []
   variables:
-    # A pipeline-wide `none` would leave nothing to scan, and an empty scan passes.
+    # `none` would leave nothing to scan, and an empty scan passes.
     GIT_STRATEGY: fetch
     GLANCE_SCANNER_DIR: $[[ inputs.dir ]]
     GLANCE_SCANNER_POLICY: $[[ inputs.policy ]]
@@ -68,14 +70,14 @@ spec:
       # it, or in a symlink to it. The delete keeps it out of the job's artifacts.
       if [ -e glance-scanner.sarif ] || [ -L glance-scanner.sarif ]; then
         echo "The project has its own glance-scanner.sarif, where this job writes its report. Remove or rename it."
-        rm -rf glance-scanner.sarif
+        rm -rf glance-scanner.sarif || exit 2
         exit 2
       fi
 
-      # Install outside the project. Inside it, npm would read an .npmrc that the
-      # scanned tree ships.
+      # Install outside the project, with a cache outside it: the scanned tree can
+      # ship an .npmrc, and a cache that holds another package as glance-scanner.
       work_dir=$(mktemp -d) || exit 2
-      npm install --prefix "$work_dir" --ignore-scripts --no-audit --no-fund --loglevel=error "glance-scanner@$GLANCE_SCANNER_VERSION" || exit 2
+      npm install --prefix "$work_dir" --cache "$work_dir/cache" --ignore-scripts --no-audit --no-fund --loglevel=error "glance-scanner@$GLANCE_SCANNER_VERSION" || exit 2
 
       set -- scan --dir "$GLANCE_SCANNER_DIR" --policy "$GLANCE_SCANNER_POLICY"
       if [ "$GLANCE_SCANNER_IGNORE_TREE_CONFIG" = true ]; then set -- "$@" --ignore-tree-config; fi

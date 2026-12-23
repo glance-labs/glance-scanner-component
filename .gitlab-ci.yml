@@ -27,7 +27,9 @@ include:
 
 stages: [test, check, release]
 
-# Must not reach the component's jobs.
+# Neither of these may reach the component's jobs.
+variables:
+  npm_config_registry: http://127.0.0.1:1
 default:
   before_script:
     - exit 3

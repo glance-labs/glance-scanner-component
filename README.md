@@ -106,8 +106,10 @@ glance-scan:
 ```
 
 The job takes `interruptible`, `retry` and `tags` from your pipeline's
-`default:`, and nothing else. A default `before_script` could run the scanned
-project's code in this job. If you set another `image`, it needs Node 22.12 or
+`default:`, and nothing else. It also ignores your pipeline's global `variables:`.
+Either could run the scanned project's code in this job, such as through a
+`before_script` or an npm cache inside the project. If the job needs a variable,
+such as an npm registry, set it on the job or in the project's CI/CD settings. If you set another `image`, it needs Node 22.12 or
 later, npm and a shell.
 
 #### Exit codes
