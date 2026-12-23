@@ -15,7 +15,7 @@ Add this to `.gitlab-ci.yml`:
 
 ```yaml
 include:
-  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+  - component: gitlab.com/glance-labs/glance-scanner-component/scan@~latest
 ```
 
 This adds a `glance-scan` job to the `test` stage. It prints the report to the
@@ -29,7 +29,7 @@ instead. By default, each component release installs one glance-scanner
 version. That version's own npm dependencies resolve within their ranges at install time.
 
 The inputs and their defaults are on the component's page in the
-[CI/CD Catalog](https://gitlab.com/explore/catalog/glance-labs/glance-scanner), and in
+[CI/CD Catalog](https://gitlab.com/explore/catalog/glance-labs/glance-scanner-component), and in
 [`templates/scan.yml`](https://github.com/glance-labs/glance-scanner-gitlab/blob/main/templates/scan.yml).
 
 #### Merge requests
@@ -52,7 +52,7 @@ you baselined or allowed then count again:
 
 ```yaml
 include:
-  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+  - component: gitlab.com/glance-labs/glance-scanner-component/scan@~latest
     inputs:
       ignore-tree-config: true
 ```
@@ -64,11 +64,11 @@ only the last directory is scanned.
 
 ```yaml
 include:
-  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+  - component: gitlab.com/glance-labs/glance-scanner-component/scan@~latest
     inputs:
       job-name: glance-api
       dir: services/api
-  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+  - component: gitlab.com/glance-labs/glance-scanner-component/scan@~latest
     inputs:
       job-name: glance-web
       dir: services/web
@@ -82,7 +82,7 @@ GitLab rejects the pipeline.
 
 ```yaml
 include:
-  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+  - component: gitlab.com/glance-labs/glance-scanner-component/scan@~latest
     inputs:
       import-findings: true
 ```
@@ -106,10 +106,13 @@ glance-scan:
 ```
 
 The job takes `interruptible`, `retry` and `tags` from your pipeline's
-`default:`, and nothing else. It also ignores your pipeline's global `variables:`.
+`default:`, and nothing else. It also ignores your pipeline's global `variables:`,
+except `GIT_SUBMODULE_*`, so it scans the submodules your pipeline fetches.
 Either could run the scanned project's code in this job, such as through a
 `before_script` or an npm cache inside the project. If the job needs a variable,
-such as an npm registry, set it on the job or in the project's CI/CD settings. If you set another `image`, it needs Node 22.12 or
+such as an npm registry, set it on the job or in the project's CI/CD settings.
+Don't point `npm_config_userconfig` at a file in the repository: a merge request
+could then choose where the scanner is installed from. If you set another `image`, it needs Node 22.12 or
 later, npm and a shell.
 
 #### Exit codes
@@ -155,7 +158,7 @@ To set up the mirror, see
 ### Releasing
 
 When the pipeline for `main` is green
-[on GitLab](https://gitlab.com/glance-labs/glance-scanner/-/pipelines), publish a
+[on GitLab](https://gitlab.com/glance-labs/glance-scanner-component/-/pipelines), publish a
 GitHub release. The tag is a semantic version with no `v`, as the catalog
 requires:
 

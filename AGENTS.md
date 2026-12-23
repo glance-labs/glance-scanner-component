@@ -3,7 +3,7 @@
 The GitLab CI/CD component that runs
 [glance-scanner](https://github.com/glance-labs/glance-scanner). Public and MIT
 licensed. This GitHub repository is the source.
-[gitlab.com/glance-labs/glance-scanner](https://gitlab.com/glance-labs/glance-scanner)
+[gitlab.com/glance-labs/glance-scanner-component](https://gitlab.com/glance-labs/glance-scanner-component)
 is a push mirror that publishes to the CI/CD Catalog: never commit there.
 
 ## Layout

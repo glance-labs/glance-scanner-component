@@ -134,7 +134,6 @@ chmod +x "$3/node_modules/.bin/glance-scanner"
     const { code, log } = await run(t, dir, {}, { npm_config_cache: cache });
     assert.equal(code, 0, log);
     assert.equal(existsSync(cache), false);
-    assert.equal(render().job.inherit.variables, false);
   });
 
   // Deleting it and scanning on would hide what it holds, or what links to it.
@@ -156,6 +155,12 @@ chmod +x "$3/node_modules/.bin/glance-scanner"
       assert.equal(readFileSync(join(dir, 'target'), 'utf8'), 'untouched');
     });
   }
+
+  test("the job inherits only the pipeline's submodule variables", () => {
+    const { variables } = render().job.inherit;
+    assert.ok(variables.includes('GIT_SUBMODULE_STRATEGY'));
+    assert.deepEqual(variables.filter((name) => !name.startsWith('GIT_SUBMODULE_')), []);
+  });
 
   test('only import-findings declares the sarif report type', () => {
     const reports = (inputs) => {

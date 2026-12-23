@@ -1,6 +1,6 @@
 name: Mirror to GitLab
 
-# Pushes main and release tags to gitlab.com/glance-labs/glance-scanner, where
+# Pushes main and release tags to gitlab.com/glance-labs/glance-scanner-component, where
 # .gitlab-ci.yml tests the component and releases tags to the CI/CD Catalog.
 
 on:
@@ -40,4 +40,4 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
           printf '%s\n' "$KNOWN_HOST" > "$RUNNER_TEMP/known_hosts"
           export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
-          git push git@gitlab.com:glance-labs/glance-scanner.git "$GITHUB_REF:$GITHUB_REF"
+          git push git@gitlab.com:glance-labs/glance-scanner-component.git "$GITHUB_REF:$GITHUB_REF"

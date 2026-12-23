@@ -47,10 +47,16 @@ spec:
   image: node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
   # Leaves out the pipeline's default before_script, cache and services, and its
   # global variables. They could run the scanned project's code in this job, as an
-  # npm cache or config inside the project would, or break it.
+  # npm cache or config inside the project would, or break it. The submodule
+  # settings stay: without them, submodules are empty and their content unscanned.
   inherit:
     default: [interruptible, retry, tags]
-    variables: false
+    variables:
+      - GIT_SUBMODULE_STRATEGY
+      - GIT_SUBMODULE_DEPTH
+      - GIT_SUBMODULE_PATHS
+      - GIT_SUBMODULE_UPDATE_FLAGS
+      - GIT_SUBMODULE_FORCE_HTTPS
   # Start at once, and never scan artifacts that earlier jobs built.
   needs: []
   variables:
