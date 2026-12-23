@@ -1,0 +1,14 @@
+{
+  "name": "glance-scanner-component",
+  "private": true,
+  "description": "Test dependencies, and the glance-scanner version for Dependabot to bump. See AGENTS.md, Layout.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/scan.test.mjs"
+  },
+  "devDependencies": {
+    "glance-scanner": "4.1.0",
+    "yaml": "2.9.1"
+  }
+}

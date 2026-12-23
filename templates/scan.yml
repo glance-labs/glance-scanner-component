@@ -1,0 +1,106 @@
+spec:
+  inputs:
+    stage:
+      description: Pipeline stage the job runs in.
+      default: test
+    job-name:
+      description: Name of the job. Set a different one for each scan when you include the component more than once.
+      default: glance-scan
+    dir:
+      description: Directory to scan, relative to the project root.
+      default: .
+    policy:
+      description: '`strict` reports findings at full severity where `balanced` lowers some, such as a directive inside a fenced code block.'
+      options: [balanced, strict]
+      default: balanced
+    fail-on:
+      description: Lowest severity that fails the job. An incomplete scan fails it at any setting.
+      options: [critical, high, medium, low, none]
+      default: high
+    ignore-tree-config:
+      description: Ignore `.glance/baseline.yml` and `.glance/allow.yml` in the scanned directory, so a merge request cannot hide its own findings.
+      type: boolean
+      default: false
+    import-findings:
+      description: Import the findings into GitLab vulnerability management. Needs GitLab Ultimate 19.2 or later. The job then passes on findings, because GitLab imports only from jobs that succeed.
+      type: boolean
+      default: false
+    version:
+      description: glance-scanner version to install from npm.
+      default: 4.1.0
+---
+# GitLab rejects a config with a report type it does not know, so `sarif` is
+# declared only on request. It does not validate hidden jobs nothing extends.
+.glance-scanner-import-false:
+  artifacts:
+    when: always
+
+.glance-scanner-import-true:
+  artifacts:
+    when: always
+    reports:
+      sarif: glance-scanner.sarif
+
+"$[[ inputs.job-name ]]":
+  extends: .glance-scanner-import-$[[ inputs.import-findings ]]
+  stage: $[[ inputs.stage ]]
+  image: node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+  # Nothing else from the pipeline: a before_script, or an npm cache inside the
+  # project, could run the scanned project's code here. Submodule settings stay,
+  # because without them submodules are empty and go unscanned.
+  inherit:
+    default: [interruptible, retry, tags]
+    variables:
+      - GIT_SUBMODULE_STRATEGY
+      - GIT_SUBMODULE_DEPTH
+      - GIT_SUBMODULE_PATHS
+      - GIT_SUBMODULE_UPDATE_FLAGS
+      - GIT_SUBMODULE_FORCE_HTTPS
+  # Start at once, and never scan artifacts that earlier jobs built.
+  needs: []
+  variables:
+    # `none` would leave nothing to scan, and an empty scan passes.
+    GIT_STRATEGY: fetch
+    GLANCE_SCANNER_DIR: $[[ inputs.dir ]]
+    GLANCE_SCANNER_POLICY: $[[ inputs.policy ]]
+    GLANCE_SCANNER_FAIL_ON: $[[ inputs.fail-on ]]
+    GLANCE_SCANNER_IGNORE_TREE_CONFIG: "$[[ inputs.ignore-tree-config ]]"
+    GLANCE_SCANNER_IMPORT_FINDINGS: "$[[ inputs.import-findings ]]"
+    GLANCE_SCANNER_VERSION: "$[[ inputs.version ]]"
+  script:
+    - |
+      set -eu
+      # A setup error exits 2, because 1 means findings.
+      # Never scan after deleting something from the tree: a finding could hide in
+      # it, or in a symlink to it. The delete keeps it out of the job's artifacts.
+      if [ -e glance-scanner.sarif ] || [ -L glance-scanner.sarif ]; then
+        echo "The project has its own glance-scanner.sarif, where this job writes its report. Remove or rename it."
+        rm -rf glance-scanner.sarif || exit 2
+        exit 2
+      fi
+
+      # Install outside the project, with a cache outside it: the scanned tree can
+      # ship an .npmrc, and a cache that holds another package as glance-scanner.
+      work_dir=$(mktemp -d) || exit 2
+      npm install --prefix "$work_dir" --cache "$work_dir/cache" --ignore-scripts --no-audit --no-fund --loglevel=error "glance-scanner@$GLANCE_SCANNER_VERSION" || exit 2
+
+      set -- scan --dir "$GLANCE_SCANNER_DIR" --policy "$GLANCE_SCANNER_POLICY"
+      if [ "$GLANCE_SCANNER_IGNORE_TREE_CONFIG" = true ]; then set -- "$@" --ignore-tree-config; fi
+
+      # The first run prints the report and decides the exit code. The second
+      # writes the SARIF file, and exits non-zero only when it is incomplete.
+      code=0
+      "$work_dir/node_modules/.bin/glance-scanner" "$@" --fail-on "$GLANCE_SCANNER_FAIL_ON" || code=$?
+      "$work_dir/node_modules/.bin/glance-scanner" "$@" --sarif --fail-on none > "$work_dir/report.sarif" || code=2
+
+      mv "$work_dir/report.sarif" glance-scanner.sarif || exit 2
+      rm -rf "$work_dir" || exit 2
+
+      if [ "$GLANCE_SCANNER_IMPORT_FINDINGS" = true ] && [ "$code" -eq 1 ]; then
+        echo "Findings do not fail this job, so that GitLab can import them."
+        code=0
+      fi
+      exit "$code"
+  artifacts:
+    paths: [glance-scanner.sarif]
+    expire_in: 1 week

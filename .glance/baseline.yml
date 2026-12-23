@@ -1,0 +1,9 @@
+# The self-scan job in .gitlab-ci.yml runs the component on this repository.
+# These findings are the test fixtures, planted on purpose.
+findings:
+  - id: "630cec6e"
+    category: piped_remote_shell
+    reason: Test fixture for the failing-scan path
+  - id: "89ce73c7"
+    category: unpinned_remote_exec
+    reason: Test fixture for the failing-scan path

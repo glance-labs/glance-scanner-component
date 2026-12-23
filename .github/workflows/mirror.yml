@@ -1,0 +1,43 @@
+name: Mirror to GitLab
+
+# Pushes main and release tags to gitlab.com/glance-labs/glance-scanner-component, where
+# .gitlab-ci.yml tests the component and releases tags to the CI/CD Catalog.
+
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9]+.[0-9]+.[0-9]+*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  push:
+    if: github.repository == 'glance-labs/glance-scanner-component'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds the deploy key, and allows only main and release tags to use it.
+    environment: gitlab
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # Never forced: a rejected push means someone changed the mirror by hand.
+      - name: Push
+        env:
+          DEPLOY_KEY: ${{ secrets.GITLAB_DEPLOY_KEY }}
+          # From https://docs.gitlab.com/user/gitlab_com/#ssh-known_hosts-entries
+          KNOWN_HOST: gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf
+        run: |
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$KNOWN_HOST" > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts -o StrictHostKeyChecking=yes"
+          git push git@gitlab.com:glance-labs/glance-scanner-component.git "$GITHUB_REF:$GITHUB_REF"
