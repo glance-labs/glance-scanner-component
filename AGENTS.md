@@ -19,6 +19,8 @@ is a push mirror that publishes to the CI/CD Catalog: never commit there.
 - `package.json` and `Dockerfile`: the glance-scanner version and the image
   digests, for Dependabot to bump. The tests fail until `templates/scan.yml` and
   `.gitlab-ci.yml` match, so copy each bump there in the same pull request.
+- `scripts/hooks/`: the repository's own pre-commit hooks. One runs shellcheck on
+  the script inside `templates/scan.yml`.
 - `docs/mirror-setup.md`: the settings on GitHub and GitLab that the mirror and
   the catalog need.
 
@@ -43,8 +45,9 @@ is a push mirror that publishes to the CI/CD Catalog: never commit there.
 - Workflows reference actions by tag. After adding a workflow or changing a
   `uses:`, run `gh actions-lock` and commit `.github/workflows/actions.lock`.
   Never edit the lockfile by hand.
-- Run `npm test` and `pre-commit run --all-files` before committing. CI runs
-  both.
+- Run `pre-commit install` once per clone. Run `npm test` and `pre-commit run
+  --all-files` before committing, and never skip a hook with `--no-verify`. CI
+  runs both.
 
 ## Git
 
