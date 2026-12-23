@@ -23,6 +23,13 @@ GitHub pushes over SSH with a deploy key that can write to one GitLab project.
    rm mirror-key mirror-key.pub
    ```
 
+Releases depend on the person who added the key. GitLab runs the mirror's
+pipelines as that person, and only that key may create tags, so GitLab refuses
+another maintainer's retry of the release job. If that person leaves the GitLab
+project, pushes and releases stop. Before they leave, have another maintainer add
+a new key, allow it in place of the old one under **Protected branches** and
+**Protected tags**, and replace the GitHub secret.
+
 ## The GitHub environment
 
 The key is in the `gitlab` environment. Under **Settings > Environments >
@@ -36,11 +43,15 @@ reporting**. `SECURITY.md` names it as the only channel.
 
 Under **Settings > Rules > Rulesets**, keep two rulesets:
 
-- **`main`:** changes need a pull request with one approval, a squash merge, no
-  open CodeQL errors, and passing `lint`, `test`, `verify`, `trufflehog` and
-  `Analyze (actions)` checks.
-- **All tags:** only the maintainers team can create, move or delete one. A tag
-  publishes to users, who pin it.
+- **`default`, on `main`:** changes need a pull request with one approval (two if
+  Copilot opens it without a person), a squash merge, no CodeQL errors or
+  security alerts rated high or critical, and passing `lint`, `test`, `verify`,
+  `trufflehog` and `Analyze (actions)` checks. It requires linear history, and
+  blocks force pushes and deleting the branch. Organization and repository admins
+  can bypass it.
+- **`release tags`, on all tags:** only the maintainers team can create, move or
+  delete one, because the team is the only one that can bypass it. A tag publishes
+  to users, who pin it.
 
 ## The GitLab project
 
