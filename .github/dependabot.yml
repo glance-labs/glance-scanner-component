@@ -32,3 +32,8 @@ updates:
       default-days: 7
     commit-message:
       prefix: build
+    ignore:
+      # Odd Node majors never get long-term support, so change the major by hand.
+      # Digest updates of the same tag still come, and bring its minor versions.
+      - dependency-name: node
+        update-types: [version-update:semver-major]

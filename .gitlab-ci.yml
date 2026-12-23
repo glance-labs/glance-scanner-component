@@ -62,7 +62,7 @@ check-outcomes:
 
 create-release:
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:v1.141.0@sha256:81ed73eacd1fd9d95a5d2e2b259f915beed16a5e8d9d7a5e13f63976ec696578
+  image: gitlab/glab:v1.141.0@sha256:81ed73eacd1fd9d95a5d2e2b259f915beed16a5e8d9d7a5e13f63976ec696578
   inherit:
     default: false
   rules:
