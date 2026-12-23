@@ -27,7 +27,7 @@ GitHub pushes over SSH with a deploy key that can write to one GitLab project.
 
 The key is in the `gitlab` environment. Under **Settings > Environments >
 gitlab**, allow deployments only from the branch `main` and from tags that match
-`*.*.*`. Without that rule, a workflow on any branch can read the key.
+`v*.*.*`. Without that rule, a workflow on any branch can read the key.
 
 ## The GitHub repository
 

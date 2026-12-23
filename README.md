@@ -25,7 +25,8 @@ critical finding fails the job.
 `~latest` picks up every release, including major ones. For a pipeline that
 changes only when you change it, use a
 [full version or a commit SHA](https://docs.gitlab.com/ci/components/#component-versions)
-instead. By default, each component release installs one glance-scanner
+instead. A full version starts with `v`. A partial one, such as only the major
+number, doesn't. By default, each component release installs one glance-scanner
 version. That version's own npm dependencies resolve within their ranges at install time.
 
 The inputs and their defaults are on the component's page in the
@@ -159,11 +160,10 @@ To set up the mirror, see
 
 When the pipeline for `main` is green
 [on GitLab](https://gitlab.com/glance-labs/glance-scanner-component/-/pipelines), publish a
-GitHub release. The tag is a semantic version with no `v`, as the catalog
-requires:
+GitHub release. The tag is a semantic version with a `v` prefix:
 
 ```bash
-gh release create <version> --target main --generate-notes
+gh release create v<version> --target main --generate-notes
 ```
 
 The tag goes to GitLab, where the pipeline tests it again and publishes it to the
