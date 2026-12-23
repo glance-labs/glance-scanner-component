@@ -1,0 +1,166 @@
+# glance-scanner for GitLab CI/CD
+
+A [CI/CD component](https://docs.gitlab.com/ci/components/) that runs
+[glance-scanner](https://github.com/glance-labs/glance-scanner) in a GitLab
+pipeline. It scans a project's agent surfaces, such as skills, MCP configs,
+hooks and instruction files. It does not scan source code or dependencies: run
+[code scanners](https://github.com/glance-labs/glance-scanner#code-scanners) for
+those.
+
+## Components
+
+### scan
+
+Add this to `.gitlab-ci.yml`:
+
+```yaml
+include:
+  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+```
+
+This adds a `glance-scan` job to the `test` stage. It prints the report to the
+job log and keeps it as a SARIF artifact, `glance-scanner.sarif`. A high or
+critical finding fails the job.
+
+`~latest` picks up every release, including major ones. For a pipeline that
+changes only when you change it, use a
+[full version or a commit SHA](https://docs.gitlab.com/ci/components/#component-versions)
+instead. By default, each component release installs one glance-scanner
+version. That version's own npm dependencies resolve within their ranges at install time.
+
+The inputs and their defaults are on the component's page in the
+[CI/CD Catalog](https://gitlab.com/explore/catalog/glance-labs/glance-scanner), and in
+[`templates/scan.yml`](https://github.com/glance-labs/glance-scanner-gitlab/blob/main/templates/scan.yml).
+
+#### Merge requests
+
+The job has no `rules`, so it runs in the same pipelines as your other jobs
+without `rules`. To run it in merge request pipelines, set
+[`workflow: rules`](https://docs.gitlab.com/ci/yaml/workflow/) for the whole
+pipeline, or add rules to this job:
+
+```yaml
+glance-scan:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+A merge request can edit `.glance/baseline.yml` or `.glance/allow.yml` and hide
+its own finding. `ignore-tree-config: true` leaves both files unread. Findings
+you baselined or allowed then count again:
+
+```yaml
+include:
+  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+    inputs:
+      ignore-tree-config: true
+```
+
+#### Several directories
+
+Give each scan its own `job-name`. Two jobs with one name merge into one, and
+only the last directory is scanned.
+
+```yaml
+include:
+  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+    inputs:
+      job-name: glance-api
+      dir: services/api
+  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+    inputs:
+      job-name: glance-web
+      dir: services/web
+```
+
+#### Import findings on GitLab Ultimate
+
+`import-findings: true` adds the findings to the merge request security widget
+and the vulnerability report. It needs GitLab Ultimate 19.2 or later. An older
+GitLab rejects the pipeline.
+
+```yaml
+include:
+  - component: gitlab.com/glance-labs/glance-scanner/scan@~latest
+    inputs:
+      import-findings: true
+```
+
+GitLab imports a report only from a job that succeeds, so findings don't fail
+this job. An incomplete scan still does, and is not imported. For what GitLab
+does with the report, see
+[the GitLab guide's known limits](https://github.com/glance-labs/glance-scanner/blob/main/docs/integrations/gitlab.md#known-limits).
+
+#### Change the job
+
+To set anything the inputs don't cover, add a job with the same name. GitLab
+merges the two. This lets the pipeline pass on findings, but not on an incomplete
+scan:
+
+```yaml
+glance-scan:
+  allow_failure:
+    exit_codes: 1
+  tags: [my-runner]
+```
+
+The job takes `interruptible`, `retry` and `tags` from your pipeline's
+`default:`, and nothing else. A default `before_script` could run the scanned
+project's code in this job. If you set another `image`, it needs Node 22.12 or
+later, npm and a shell.
+
+#### Exit codes
+
+| Code | Meaning | Job |
+| --- | --- | --- |
+| 0 | Scan complete, nothing at or above `fail-on` | Passes |
+| 1 | Findings at or above `fail-on` | Fails, or passes with `import-findings` |
+| 2 | Scan incomplete, bad input, or tool error | Fails |
+
+## Self-managed GitLab
+
+A pipeline can only include components from its own GitLab instance. To use this
+one on a self-managed instance,
+[mirror the project](https://docs.gitlab.com/ci/components/#use-a-gitlabcom-component-on-gitlab-self-managed).
+Or copy the job from the
+[GitLab guide](https://github.com/glance-labs/glance-scanner/blob/main/docs/integrations/gitlab.md),
+which needs no component.
+
+## Contribute
+
+Open issues and pull requests on
+[GitHub](https://github.com/glance-labs/glance-scanner-gitlab). The GitLab
+project is a mirror. To report a vulnerability, see
+[SECURITY.md](https://github.com/glance-labs/glance-scanner-gitlab/blob/main/SECURITY.md).
+
+```bash
+npm ci
+npm test
+pre-commit run --all-files
+```
+
+`npm test` runs the component's script against the trees in `tests/fixtures`. It
+needs Node 22.12 or later and network access to npm. After a merge, the pipeline
+on GitLab runs the component itself.
+
+To set up the mirror, see
+[Mirror setup](https://github.com/glance-labs/glance-scanner-gitlab/blob/main/docs/mirror-setup.md).
+
+### Releasing
+
+When the pipeline for `main` is green
+[on GitLab](https://gitlab.com/glance-labs/glance-scanner/-/pipelines), publish a
+GitHub release. The tag is a semantic version with no `v`, as the catalog
+requires:
+
+```bash
+gh release create <version> --target main --generate-notes
+```
+
+The tag goes to GitLab, where the pipeline tests it again and publishes it to the
+catalog.
+
+## License
+
+MIT. See [LICENSE](https://github.com/glance-labs/glance-scanner-gitlab/blob/main/LICENSE).
