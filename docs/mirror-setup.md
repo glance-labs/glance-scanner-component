@@ -34,6 +34,12 @@ gitlab**, allow deployments only from the branch `main` and from tags that match
 Under **Settings > Advanced Security**, turn on **Private vulnerability
 reporting**. `SECURITY.md` names it as the only channel.
 
+Under **Settings > Rules > Rulesets**, keep two rulesets:
+
+- **`main`:** changes need a pull request, a squash merge, and passing `lint`,
+  `test`, `verify`, `trufflehog` and `Analyze (actions)` checks.
+- **All tags:** no updates or deletions, because users pin releases.
+
 ## The GitLab project
 
 - **Settings > General:** set a project description. The catalog requires one.

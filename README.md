@@ -118,6 +118,9 @@ later, npm and a shell.
 | 1 | Findings at or above `fail-on` | Fails, or passes with `import-findings` |
 | 2 | Scan incomplete, bad input, or tool error | Fails |
 
+The job also exits 2 if the project has its own `glance-scanner.sarif` in the
+root, because the report goes there.
+
 ## Self-managed GitLab
 
 A pipeline can only include components from its own GitLab instance. To use this

@@ -64,9 +64,13 @@ spec:
     - |
       set -eu
       # A setup error exits 2, because 1 means findings.
-      # The scanned tree can commit a file or a symlink at the report's path. Not
-      # `rm -r`: a directory there would be deleted unscanned, and the scan pass.
-      rm -f glance-scanner.sarif || exit 2
+      # Never scan after deleting something from the tree: a finding could hide in
+      # it, or in a symlink to it. The delete keeps it out of the job's artifacts.
+      if [ -e glance-scanner.sarif ] || [ -L glance-scanner.sarif ]; then
+        echo "The project has its own glance-scanner.sarif, where this job writes its report. Remove or rename it."
+        rm -rf glance-scanner.sarif
+        exit 2
+      fi
 
       # Install outside the project. Inside it, npm would read an .npmrc that the
       # scanned tree ships.

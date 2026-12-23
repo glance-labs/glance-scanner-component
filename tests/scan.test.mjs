@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { chmodSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
@@ -43,8 +43,9 @@ async function run(t, cwd, inputs, path = process.env.PATH) {
   child.stderr.on('data', (chunk) => (log += chunk));
   const [code] = await once(child, 'close');
   const report = join(cwd, 'glance-scanner.sarif');
-  if (!statSync(report, { throwIfNoEntry: false })?.isFile()) return { code, log };
+  if (!existsSync(report)) return { code, log };
   const [{ tool, results }] = JSON.parse(readFileSync(report, 'utf8')).runs;
+  rmSync(report); // As GitLab's git clean does before the next job.
   return { code, log, findings: results.length, version: tool?.driver.version };
 }
 
@@ -90,12 +91,9 @@ chmod +x "$3/node_modules/.bin/glance-scanner"
     assert.equal(code, 2, log);
   });
 
-  test('a failed install exits 2, not 1 for findings, and leaves no planted report', async (t) => {
-    const dir = project(t);
-    writeFileSync(join(dir, 'glance-scanner.sarif'), 'planted');
-    const { code, log } = await run(t, dir, { version: '0.0.0-missing' });
+  test('a failed install exits 2, not 1 for findings', async (t) => {
+    const { code, log } = await run(t, project(t), { version: '0.0.0-missing' });
     assert.equal(code, 2, log);
-    assert.equal(existsSync(join(dir, 'glance-scanner.sarif')), false);
   });
 
   test('version installs that glance-scanner', async (t) => {
@@ -130,21 +128,25 @@ chmod +x "$3/node_modules/.bin/glance-scanner"
     assert.equal(code, 0, log);
   });
 
-  test('the report does not follow a symlink the project commits', async (t) => {
-    const dir = project(t, 'clean');
-    const target = join(dir, 'target');
-    writeFileSync(target, 'untouched');
-    symlinkSync(target, join(dir, 'glance-scanner.sarif'));
-    assert.equal((await run(t, dir)).findings, 0);
-    assert.equal(readFileSync(target, 'utf8'), 'untouched');
-  });
-
-  test("a directory at the report's path fails the job, not hides its findings", async (t) => {
-    const dir = project(t);
-    cpSync(join(root, 'tests/fixtures/dirty'), join(dir, 'glance-scanner.sarif'), { recursive: true });
-    assert.equal((await run(t, dir)).code, 2);
-    assert.ok(existsSync(join(dir, 'glance-scanner.sarif/AGENTS.md')));
-  });
+  // Deleting it and scanning on would hide what it holds, or what links to it.
+  const planted = {
+    file: (path) => writeFileSync(path, 'planted'),
+    directory: (path) => cpSync(join(root, 'tests/fixtures/dirty'), path, { recursive: true }),
+    symlink: (path) => symlinkSync('target', path),
+    'dangling symlink': (path) => symlinkSync('missing', path),
+  };
+  for (const [kind, plant] of Object.entries(planted)) {
+    test(`a ${kind} at the report's path fails the job, and is not uploaded`, async (t) => {
+      const dir = project(t, 'clean');
+      writeFileSync(join(dir, 'target'), 'untouched');
+      plant(join(dir, 'glance-scanner.sarif'));
+      const { code, log } = await run(t, dir);
+      assert.equal(code, 2, log);
+      assert.match(log, /Remove or rename it/);
+      assert.equal(lstatSync(join(dir, 'glance-scanner.sarif'), { throwIfNoEntry: false }), undefined);
+      assert.equal(readFileSync(join(dir, 'target'), 'utf8'), 'untouched');
+    });
+  }
 
   test('only import-findings declares the sarif report type', () => {
     const reports = (inputs) => {
