@@ -1,4 +1,4 @@
-# glance-scanner-gitlab
+# glance-scanner-component
 
 The GitLab CI/CD component that runs
 [glance-scanner](https://github.com/glance-labs/glance-scanner). Public and MIT

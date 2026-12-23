@@ -30,7 +30,7 @@ version. That version's own npm dependencies resolve within their ranges at inst
 
 The inputs and their defaults are on the component's page in the
 [CI/CD Catalog](https://gitlab.com/explore/catalog/glance-labs/glance-scanner-component), and in
-[`templates/scan.yml`](https://github.com/glance-labs/glance-scanner-gitlab/blob/main/templates/scan.yml).
+[`templates/scan.yml`](https://github.com/glance-labs/glance-scanner-component/blob/main/templates/scan.yml).
 
 #### Merge requests
 
@@ -138,9 +138,9 @@ which needs no component.
 ## Contribute
 
 Open issues and pull requests on
-[GitHub](https://github.com/glance-labs/glance-scanner-gitlab). The GitLab
+[GitHub](https://github.com/glance-labs/glance-scanner-component). The GitLab
 project is a mirror. To report a vulnerability, see
-[SECURITY.md](https://github.com/glance-labs/glance-scanner-gitlab/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/glance-labs/glance-scanner-component/blob/main/SECURITY.md).
 
 ```bash
 npm ci
@@ -153,7 +153,7 @@ needs Node 22.12 or later and network access to npm. After a merge, the pipeline
 on GitLab runs the component itself.
 
 To set up the mirror, see
-[Mirror setup](https://github.com/glance-labs/glance-scanner-gitlab/blob/main/docs/mirror-setup.md).
+[Mirror setup](https://github.com/glance-labs/glance-scanner-component/blob/main/docs/mirror-setup.md).
 
 ### Releasing
 
@@ -171,4 +171,4 @@ catalog.
 
 ## License
 
-MIT. See [LICENSE](https://github.com/glance-labs/glance-scanner-gitlab/blob/main/LICENSE).
+MIT. See [LICENSE](https://github.com/glance-labs/glance-scanner-component/blob/main/LICENSE).

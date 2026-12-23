@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   push:
-    if: github.repository == 'glance-labs/glance-scanner-gitlab'
+    if: github.repository == 'glance-labs/glance-scanner-component'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Holds the deploy key, and allows only main and release tags to use it.

@@ -19,7 +19,7 @@ If you can't tell which project it belongs to, report it here.
 on GitHub or GitLab.**
 
 Report it privately through GitHub instead:
-**[Report a vulnerability](https://github.com/glance-labs/glance-scanner-gitlab/security/advisories/new)**.
+**[Report a vulnerability](https://github.com/glance-labs/glance-scanner-component/security/advisories/new)**.
 That is the only channel.
 
 A good report includes the component version or commit SHA, the `include:` with

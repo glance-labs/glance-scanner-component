@@ -1,5 +1,5 @@
 {
-  "name": "glance-scanner-gitlab",
+  "name": "glance-scanner-component",
   "private": true,
   "description": "Test dependencies, and the glance-scanner version for Dependabot to bump. See AGENTS.md, Layout.",
   "license": "MIT",

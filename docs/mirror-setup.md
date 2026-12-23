@@ -10,7 +10,7 @@ GitHub pushes over SSH with a deploy key that can write to one GitLab project.
 1. Create a key pair with no passphrase:
 
    ```bash
-   ssh-keygen -t ed25519 -N '' -C 'glance-scanner-gitlab mirror' -f mirror-key
+   ssh-keygen -t ed25519 -N '' -C 'glance-scanner-component mirror' -f mirror-key
    ```
 
 2. In the GitLab project, go to **Settings > Repository > Deploy keys** and add
@@ -19,7 +19,7 @@ GitHub pushes over SSH with a deploy key that can write to one GitLab project.
 3. Store the private key in the GitHub environment, then delete both files:
 
    ```bash
-   gh secret set GITLAB_DEPLOY_KEY --repo glance-labs/glance-scanner-gitlab --env gitlab < mirror-key
+   gh secret set GITLAB_DEPLOY_KEY --repo glance-labs/glance-scanner-component --env gitlab < mirror-key
    rm mirror-key mirror-key.pub
    ```
 
@@ -51,5 +51,5 @@ Under **Settings > Rules > Rulesets**, keep two rulesets:
 To push `main` without a new commit, run the workflow by hand:
 
 ```bash
-gh workflow run mirror.yml --repo glance-labs/glance-scanner-gitlab
+gh workflow run mirror.yml --repo glance-labs/glance-scanner-component
 ```
