@@ -176,4 +176,5 @@ catalog.
 
 ## License
 
-MIT. See [LICENSE](https://github.com/glance-labs/glance-scanner-component/blob/main/LICENSE).
+Apache-2.0. See [LICENSE](https://github.com/glance-labs/glance-scanner-component/blob/main/LICENSE)
+and [NOTICE](https://github.com/glance-labs/glance-scanner-component/blob/main/NOTICE). A copy you share keeps both.
