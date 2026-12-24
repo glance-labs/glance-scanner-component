@@ -21,8 +21,8 @@ is a push mirror that publishes to the CI/CD Catalog: never commit there.
   `.gitlab-ci.yml` match, so copy each bump there in the same pull request.
 - `scripts/hooks/`: the repository's own pre-commit hooks. One runs shellcheck on
   the script inside `templates/scan.yml`.
-- `docs/mirror-setup.md`: the settings on GitHub and GitLab that the mirror and
-  the catalog need.
+- `docs/mirror-setup.md`: the deploy key and the settings that the mirror
+  needs.
 
 ## Rules
 
