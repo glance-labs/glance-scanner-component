@@ -157,8 +157,11 @@ For how code reaches GitLab, see
 
 ### Releasing
 
-The tag is a semantic version with no `v`, as most of the catalog does, so that
-users write full and partial versions the same way.
+The tag is a semantic version with no `v`, unlike in our other repositories. In
+the catalog, a full version must match the tag exactly, but a partial version
+never has a `v`. With a `v` in the tag, users would write `@v<major>.<minor>.<patch>`
+but `@<major>.<minor>`. Most components in the catalog leave it out too. The
+mirror ignores a tag that starts with `v`, so it never reaches GitLab.
 
 When the pipeline for `main` is green
 [on GitLab](https://gitlab.com/glance-labs/glance-scanner-component/-/pipelines), publish a
