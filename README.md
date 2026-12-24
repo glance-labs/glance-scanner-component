@@ -152,8 +152,8 @@ pre-commit run --all-files
 needs Node 22.12 or later and network access to npm. After a merge, the pipeline
 on GitLab runs the component itself.
 
-To set up the mirror, see
-[Mirror setup](https://github.com/glance-labs/glance-scanner-component/blob/main/docs/mirror-setup.md).
+For how code reaches GitLab, see
+[The GitLab mirror](https://github.com/glance-labs/glance-scanner-component/blob/main/docs/mirror.md).
 
 ### Releasing
 
