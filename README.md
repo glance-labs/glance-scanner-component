@@ -126,6 +126,25 @@ later, npm and a shell.
 The job also exits 2 if the project has its own `glance-scanner.sarif` in the
 root, because the report goes there.
 
+#### Upgrade from glance-scanner 4
+
+The component installs glance-scanner 5. Its
+[changelog](https://github.com/glance-labs/glance-scanner/blob/main/CHANGELOG.md)
+lists every change. These can fail a job that passed before:
+
+- **`.glance/baseline.yml`:** an entry with `category` fails the job with exit
+  code 2. Write the `rule` and `id` that
+  `npx glance-scanner@latest scan --ignore-tree-config --json` prints for each
+  finding, because some rules and many ids are new.
+- **A link or `@path` import that leads out of `dir`:** the scan is incomplete
+  and exits 2. Set `dir` to a folder that holds both ends, or remove the link. A
+  link to a session file or a credential file, such as `.env`, always has to go.
+- **New rules:** a scan can report findings that it did not before, such as text
+  that tells the agent to change its own config.
+
+To stay on glance-scanner 4 for now, set the `version` input to a 4.x release and
+keep the old baseline entries.
+
 ## Self-managed GitLab
 
 A pipeline can only include components from its own GitLab instance. To use this
