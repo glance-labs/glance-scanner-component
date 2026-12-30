@@ -27,7 +27,7 @@ spec:
       default: false
     version:
       description: glance-scanner version to install from npm.
-      default: 4.1.0
+      default: 5.0.0
 ---
 # GitLab rejects a config with a report type it does not know, so `sarif` is
 # declared only on request. It does not validate hidden jobs nothing extends.

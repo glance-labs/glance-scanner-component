@@ -8,7 +8,7 @@
     "test": "node --test tests/scan.test.mjs"
   },
   "devDependencies": {
-    "glance-scanner": "4.1.0",
+    "glance-scanner": "5.0.0",
     "yaml": "2.9.1"
   }
 }
